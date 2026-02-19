@@ -4,26 +4,26 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     // MARK: - Timer Settings
-    @AppStorage("workDurationMinutes") private var workDurationMinutes: Double = 20
-    @AppStorage("breakDurationSeconds") private var breakDurationSeconds: Double = 20
-    @AppStorage("warningPosition") private var warningPosition: String = "Top Right"
-    @AppStorage("breakIcon") private var breakIcon: String = "leaf.fill"
-    @AppStorage("breakBackgroundStyle") private var backgroundStyle: String = "Ultra Thin"
-    @AppStorage("warningStyle") private var warningStyle: String = "Elegant"
-    @AppStorage("soundEnabled") private var soundEnabled: Bool = true
-    @AppStorage("postponeDurationMinutes") private var postponeDurationMinutes: Int = 5
-    @AppStorage("useNotificationWarning") private var useNotificationWarning: Bool = false
-    @AppStorage("breakAnimation") private var breakAnimation: String = "None"
+    @AppStorage(UserDefaultsKeys.workDurationMinutes) private var workDurationMinutes: Double = 20
+    @AppStorage(UserDefaultsKeys.breakDurationSeconds) private var breakDurationSeconds: Double = 20
+    @AppStorage(UserDefaultsKeys.warningPosition) private var warningPosition: String = "Top Right"
+    @AppStorage(UserDefaultsKeys.breakIcon) private var breakIcon: String = "leaf.fill"
+    @AppStorage(UserDefaultsKeys.breakBackgroundStyle) private var backgroundStyle: String = "Ultra Thin"
+    @AppStorage(UserDefaultsKeys.warningStyle) private var warningStyle: String = "Elegant"
+    @AppStorage(UserDefaultsKeys.soundEnabled) private var soundEnabled: Bool = true
+    @AppStorage(UserDefaultsKeys.postponeDurationMinutes) private var postponeDurationMinutes: Int = 5
+    @AppStorage(UserDefaultsKeys.useNotificationWarning) private var useNotificationWarning: Bool = false
+    @AppStorage(UserDefaultsKeys.breakAnimation) private var breakAnimation: String = "None"
     
     // MARK: - Pomodoro Settings
-    @AppStorage("pomodoroEnabled") private var pomodoroEnabled: Bool = false
-    @AppStorage("pomodoroLongBreakInterval") private var pomodoroLongBreakInterval: Int = 4
-    @AppStorage("pomodoroLongBreakSeconds") private var pomodoroLongBreakSeconds: Double = 300
+    @AppStorage(UserDefaultsKeys.pomodoroEnabled) private var pomodoroEnabled: Bool = false
+    @AppStorage(UserDefaultsKeys.pomodoroLongBreakInterval) private var pomodoroLongBreakInterval: Int = 4
+    @AppStorage(UserDefaultsKeys.pomodoroLongBreakSeconds) private var pomodoroLongBreakSeconds: Double = 300
     
     // MARK: - State
     @State private var launchAtLogin: Bool = SMAppService.mainApp.status == .enabled
     @State private var newMessage: String = ""
-    @State private var customMessages: [String] = UserDefaults.standard.stringArray(forKey: "customMessages") ?? []
+    @State private var customMessages: [String] = UserDefaults.standard.stringArray(forKey: UserDefaultsKeys.customMessages) ?? []
     @State private var stats: BreakStats = BreakStats.load()
     @State private var showExportSuccess = false
     @State private var showImportPicker = false
@@ -111,7 +111,7 @@ struct SettingsView: View {
                         Button("Add") {
                             if !newMessage.isEmpty {
                                 customMessages.append(newMessage)
-                                UserDefaults.standard.set(customMessages, forKey: "customMessages")
+                                UserDefaults.standard.set(customMessages, forKey: UserDefaultsKeys.customMessages)
                                 newMessage = ""
                             }
                         }
@@ -123,7 +123,7 @@ struct SettingsView: View {
                             Spacer()
                             Button(role: .destructive) {
                                 customMessages.removeAll(where: { $0 == msg })
-                                UserDefaults.standard.set(customMessages, forKey: "customMessages")
+                                UserDefaults.standard.set(customMessages, forKey: UserDefaultsKeys.customMessages)
                             } label: {
                                 Image(systemName: "trash")
                             }
@@ -133,7 +133,7 @@ struct SettingsView: View {
                     if !customMessages.isEmpty {
                         Button("Clear All") {
                             customMessages.removeAll()
-                            UserDefaults.standard.set(customMessages, forKey: "customMessages")
+                            UserDefaults.standard.set(customMessages, forKey: UserDefaultsKeys.customMessages)
                         }
                         .foregroundColor(.red)
                     }
@@ -253,11 +253,20 @@ struct SettingsView: View {
     
     private func exportSettings() {
         let keys: [String] = [
-            "workDurationMinutes", "breakDurationSeconds", "warningPosition",
-            "breakIcon", "breakBackgroundStyle", "warningStyle", "soundEnabled",
-            "postponeDurationMinutes", "useNotificationWarning", "breakAnimation",
-            "pomodoroEnabled", "pomodoroLongBreakInterval", "pomodoroLongBreakSeconds",
-            "customMessages"
+            UserDefaultsKeys.workDurationMinutes,
+            UserDefaultsKeys.breakDurationSeconds,
+            UserDefaultsKeys.warningPosition,
+            UserDefaultsKeys.breakIcon,
+            UserDefaultsKeys.breakBackgroundStyle,
+            UserDefaultsKeys.warningStyle,
+            UserDefaultsKeys.soundEnabled,
+            UserDefaultsKeys.postponeDurationMinutes,
+            UserDefaultsKeys.useNotificationWarning,
+            UserDefaultsKeys.breakAnimation,
+            UserDefaultsKeys.pomodoroEnabled,
+            UserDefaultsKeys.pomodoroLongBreakInterval,
+            UserDefaultsKeys.pomodoroLongBreakSeconds,
+            UserDefaultsKeys.customMessages
         ]
         
         var dict: [String: Any] = [:]
@@ -296,7 +305,7 @@ struct SettingsView: View {
         }
         
         // Refresh local state
-        customMessages = UserDefaults.standard.stringArray(forKey: "customMessages") ?? []
+        customMessages = UserDefaults.standard.stringArray(forKey: UserDefaultsKeys.customMessages) ?? []
         stats = BreakStats.load()
         showImportSuccess = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {

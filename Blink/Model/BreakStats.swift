@@ -41,7 +41,7 @@ struct BreakStats: Codable {
     
     // MARK: - Persistence
     
-    static let storageKey = "breakStats"
+    static let storageKey = UserDefaultsKeys.breakStats
     
     static func load() -> BreakStats {
         guard let data = UserDefaults.standard.data(forKey: storageKey),

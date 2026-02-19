@@ -7,8 +7,8 @@ class SoundService: SoundServiceProtocol {
     /// Controls whether sounds are played; backed by UserDefaults
     var soundEnabled: Bool {
         // Default true if key not set
-        if UserDefaults.standard.object(forKey: "soundEnabled") == nil { return true }
-        return UserDefaults.standard.bool(forKey: "soundEnabled")
+        if UserDefaults.standard.object(forKey: UserDefaultsKeys.soundEnabled) == nil { return true }
+        return UserDefaults.standard.bool(forKey: UserDefaultsKeys.soundEnabled)
     }
     
     var isEnabled: Bool { soundEnabled }

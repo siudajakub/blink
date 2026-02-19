@@ -100,7 +100,7 @@ struct BlinkApp: App {
     }
     
     private var postponeLabel: String {
-        let mins = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
+        let mins = UserDefaults.standard.integer(forKey: UserDefaultsKeys.postponeDurationMinutes)
         return "\(mins > 0 ? mins : 5)m"
     }
     

@@ -22,7 +22,7 @@ class TaskService {
     
     func getRandomTask() -> HealthyTask {
         // Check for custom messages
-        if let custom = UserDefaults.standard.stringArray(forKey: "customMessages"), !custom.isEmpty {
+        if let custom = UserDefaults.standard.stringArray(forKey: UserDefaultsKeys.customMessages), !custom.isEmpty {
             let randomMsg = custom.randomElement()!
             return HealthyTask(id: 0, text: randomMsg, category: "Custom")
         }

@@ -9,9 +9,9 @@ struct BreakOverlayView: View {
     var duration: TimeInterval
     var onEndBreak: () -> Void
     
-    @AppStorage("breakIcon") private var breakIcon: String = "leaf.fill"
-    @AppStorage("breakBackgroundStyle") private var backgroundStyle: String = "Ultra Thin"
-    @AppStorage("breakAnimation") private var breakAnimation: String = "None"
+    @AppStorage(UserDefaultsKeys.breakIcon) private var breakIcon: String = "leaf.fill"
+    @AppStorage(UserDefaultsKeys.breakBackgroundStyle) private var backgroundStyle: String = "Ultra Thin"
+    @AppStorage(UserDefaultsKeys.breakAnimation) private var breakAnimation: String = "None"
     
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     

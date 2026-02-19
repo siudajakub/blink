@@ -3,7 +3,7 @@ import SwiftUI
 struct WarningView: View {
     let initialSeconds: Int
     var onPostpone: () -> Void
-    @AppStorage("warningStyle") private var warningStyle: String = "Elegant"
+    @AppStorage(UserDefaultsKeys.warningStyle) private var warningStyle: String = "Elegant"
     @State private var secondsRemaining: Int
     
     // Internal countdown timer

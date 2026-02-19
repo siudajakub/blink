@@ -39,31 +39,31 @@ class TimerManager: ObservableObject {
     // MARK: Settings (read from UserDefaults on access)
     
     private var workDuration: TimeInterval {
-        let minutes = UserDefaults.standard.double(forKey: "workDurationMinutes")
+        let minutes = UserDefaults.standard.double(forKey: UserDefaultsKeys.workDurationMinutes)
         return (minutes > 0 ? minutes : 20) * 60
     }
     private let warningDuration: TimeInterval = 5
     private var breakDuration: TimeInterval {
-        let seconds = UserDefaults.standard.double(forKey: "breakDurationSeconds")
+        let seconds = UserDefaults.standard.double(forKey: UserDefaultsKeys.breakDurationSeconds)
         return seconds > 0 ? seconds : 20
     }
     private var postponeDurationMinutes: Int {
-        let val = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
+        let val = UserDefaults.standard.integer(forKey: UserDefaultsKeys.postponeDurationMinutes)
         return val > 0 ? val : 5
     }
     private var pomodoroEnabled: Bool {
-        UserDefaults.standard.bool(forKey: "pomodoroEnabled")
+        UserDefaults.standard.bool(forKey: UserDefaultsKeys.pomodoroEnabled)
     }
     private var pomodoroLongBreakInterval: Int {
-        let val = UserDefaults.standard.integer(forKey: "pomodoroLongBreakInterval")
+        let val = UserDefaults.standard.integer(forKey: UserDefaultsKeys.pomodoroLongBreakInterval)
         return val > 0 ? val : 4
     }
     private var pomodoroLongBreakDuration: TimeInterval {
-        let val = UserDefaults.standard.double(forKey: "pomodoroLongBreakSeconds")
+        let val = UserDefaults.standard.double(forKey: UserDefaultsKeys.pomodoroLongBreakSeconds)
         return val > 0 ? val : 300
     }
     private var useNotificationWarning: Bool {
-        UserDefaults.standard.bool(forKey: "useNotificationWarning")
+        UserDefaults.standard.bool(forKey: UserDefaultsKeys.useNotificationWarning)
     }
     
     private let idleThreshold: TimeInterval = 300
@@ -97,8 +97,8 @@ class TimerManager: ObservableObject {
         self.idleService = idleService ?? IdleService.shared
         self.soundService = soundService ?? SoundService.shared
         
-        self.lastKnownWorkMinutes = UserDefaults.standard.double(forKey: "workDurationMinutes")
-        self.lastKnownBreakSeconds = UserDefaults.standard.double(forKey: "breakDurationSeconds")
+        self.lastKnownWorkMinutes = UserDefaults.standard.double(forKey: UserDefaultsKeys.workDurationMinutes)
+        self.lastKnownBreakSeconds = UserDefaults.standard.double(forKey: UserDefaultsKeys.breakDurationSeconds)
         
         if autoStart {
             startTimer()
@@ -151,8 +151,8 @@ class TimerManager: ObservableObject {
             queue: nil // don't use .main to avoid blocking the main thread
         ) { [weak self] _ in
             // Check on a background queue, only dispatch to main if needed
-            let currentWork = UserDefaults.standard.double(forKey: "workDurationMinutes")
-            let currentBreak = UserDefaults.standard.double(forKey: "breakDurationSeconds")
+            let currentWork = UserDefaults.standard.double(forKey: UserDefaultsKeys.workDurationMinutes)
+            let currentBreak = UserDefaults.standard.double(forKey: UserDefaultsKeys.breakDurationSeconds)
             
             Task { @MainActor in
                 guard let self else { return }

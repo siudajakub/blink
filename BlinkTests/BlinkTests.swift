@@ -79,8 +79,8 @@ final class BlinkTests: XCTestCase {
     func testTaskServiceReturnsValidTask() {
         // Clear any custom messages to test default behavior
         let testDefaults = UserDefaults.standard
-        let savedMessages = testDefaults.stringArray(forKey: "customMessages")
-        testDefaults.removeObject(forKey: "customMessages")
+        let savedMessages = testDefaults.stringArray(forKey: UserDefaultsKeys.customMessages)
+        testDefaults.removeObject(forKey: UserDefaultsKeys.customMessages)
         
         let task = TaskService.shared.getRandomTask()
         XCTAssertFalse(task.text.isEmpty)
@@ -91,24 +91,24 @@ final class BlinkTests: XCTestCase {
         
         // Restore
         if let saved = savedMessages {
-            testDefaults.set(saved, forKey: "customMessages")
+            testDefaults.set(saved, forKey: UserDefaultsKeys.customMessages)
         }
     }
     
     func testTaskServiceWithCustomMessages() {
         let testDefaults = UserDefaults.standard
-        let savedMessages = testDefaults.stringArray(forKey: "customMessages")
+        let savedMessages = testDefaults.stringArray(forKey: UserDefaultsKeys.customMessages)
         
-        testDefaults.set(["Test custom message"], forKey: "customMessages")
+        testDefaults.set(["Test custom message"], forKey: UserDefaultsKeys.customMessages)
         let task = TaskService.shared.getRandomTask()
         XCTAssertEqual(task.category, "Custom")
         XCTAssertEqual(task.text, "Test custom message")
         
         // Restore
         if let saved = savedMessages {
-            testDefaults.set(saved, forKey: "customMessages")
+            testDefaults.set(saved, forKey: UserDefaultsKeys.customMessages)
         } else {
-            testDefaults.removeObject(forKey: "customMessages")
+            testDefaults.removeObject(forKey: UserDefaultsKeys.customMessages)
         }
     }
     

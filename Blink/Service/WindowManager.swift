@@ -151,7 +151,7 @@ class WindowManager: WindowManaging {
         panel.isMovableByWindowBackground = true
         
         // Position based on user preference
-        let position = UserDefaults.standard.string(forKey: "warningPosition") ?? "Top Right"
+        let position = UserDefaults.standard.string(forKey: UserDefaultsKeys.warningPosition) ?? "Top Right"
         
         if let screen = NSScreen.main {
             let screenRect = screen.visibleFrame
