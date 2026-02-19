@@ -55,12 +55,14 @@ class TimerManager: ObservableObject {
         UserDefaults.standard.bool(forKey: "pomodoroEnabled")
     }
     private var pomodoroLongBreakInterval: Int {
-        let val = UserDefaults.standard.integer(forKey: "pomodoroLongBreakInterval")
-        return val > 0 ? val : 4
+        let interval = UserDefaults.standard.integer(forKey: "pomodoroLongBreakInterval")
+        let val = interval > 0 ? interval : AppConstants.Timer.defaultPomodoroLongBreakInterval
+        return val.clamped(to: AppConstants.Timer.pomodoroLongBreakIntervalRange)
     }
     private var pomodoroLongBreakDuration: TimeInterval {
-        let val = UserDefaults.standard.double(forKey: "pomodoroLongBreakSeconds")
-        return val > 0 ? val : 300
+        let seconds = UserDefaults.standard.double(forKey: "pomodoroLongBreakSeconds")
+        let val = seconds > 0 ? seconds : AppConstants.Timer.defaultPomodoroLongBreakDuration
+        return val.clamped(to: AppConstants.Timer.pomodoroLongBreakDurationRange)
     }
     private var useNotificationWarning: Bool {
         UserDefaults.standard.bool(forKey: "useNotificationWarning")
