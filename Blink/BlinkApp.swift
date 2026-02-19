@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct BlinkApp: App {
     @StateObject private var timerManager = TimerManager()
+    @AppStorage("postponeDurationMinutes") private var postponeDurationMinutes: Int = 5
     
     var body: some Scene {
         MenuBarExtra {
@@ -100,8 +101,7 @@ struct BlinkApp: App {
     }
     
     private var postponeLabel: String {
-        let mins = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
-        return "\(mins > 0 ? mins : 5)m"
+        "\(postponeDurationMinutes > 0 ? postponeDurationMinutes : 5)m"
     }
     
     private func formatTime(_ seconds: TimeInterval) -> String {
