@@ -237,7 +237,7 @@ class TimerManager: ObservableObject {
     
     // MARK: - Timer Tick
     
-    private func tick() {
+    func tick() {
         guard state != .paused else { return }
         
         // Check idle every 10 seconds

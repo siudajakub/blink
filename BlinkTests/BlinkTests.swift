@@ -166,6 +166,56 @@ final class BlinkTests: XCTestCase {
         XCTAssertEqual(timerManager.breakStats.skippedToday, initialSkipped + 1)
     }
     
+    // MARK: Idle Reset
+
+    func testTimerResetsOnIdle() {
+        // Setup: Ensure default work duration is set
+        UserDefaults.standard.set(20.0, forKey: "workDurationMinutes")
+
+        // User idle for more than threshold (300s)
+        mockIdle.idleTime = 301
+
+        // Timer in working state with some time elapsed
+        timerManager.state = .working
+        timerManager.timeRemaining = 100
+
+        // Trigger 10 ticks (tickCount needs to reach 10)
+        for _ in 1...10 {
+            timerManager.tick()
+        }
+
+        // Timer should have reset to 1200s (20m)
+        XCTAssertEqual(timerManager.timeRemaining, 1200)
+    }
+
+    func testTimerDoesNotResetIfIdleTimeBelowThreshold() {
+        UserDefaults.standard.set(20.0, forKey: "workDurationMinutes")
+        mockIdle.idleTime = 300 // Exactly threshold, code uses > idleThreshold
+        timerManager.state = .working
+        timerManager.timeRemaining = 100
+
+        for _ in 1...10 {
+            timerManager.tick()
+        }
+
+        // It should have decremented by 10
+        XCTAssertEqual(timerManager.timeRemaining, 90)
+    }
+
+    func testTimerDoesNotResetBeforeTenTicks() {
+        UserDefaults.standard.set(20.0, forKey: "workDurationMinutes")
+        mockIdle.idleTime = 301
+        timerManager.state = .working
+        timerManager.timeRemaining = 100
+
+        for _ in 1...9 {
+            timerManager.tick()
+        }
+
+        // It should have decremented by 9
+        XCTAssertEqual(timerManager.timeRemaining, 91)
+    }
+
     // MARK: BreakStats Model
     
     func testBreakStatsResetIfNewDay() {
