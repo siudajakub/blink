@@ -4,21 +4,21 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     // MARK: - Timer Settings
-    @AppStorage("workDurationMinutes") private var workDurationMinutes: Double = 20
-    @AppStorage("breakDurationSeconds") private var breakDurationSeconds: Double = 20
+    @AppStorage("workDurationMinutes") private var workDurationMinutes: Double = AppConstants.Timer.defaultWorkDuration
+    @AppStorage("breakDurationSeconds") private var breakDurationSeconds: Double = AppConstants.Timer.defaultBreakDuration
     @AppStorage("warningPosition") private var warningPosition: String = "Top Right"
     @AppStorage("breakIcon") private var breakIcon: String = "leaf.fill"
     @AppStorage("breakBackgroundStyle") private var backgroundStyle: String = "Ultra Thin"
     @AppStorage("warningStyle") private var warningStyle: String = "Elegant"
     @AppStorage("soundEnabled") private var soundEnabled: Bool = true
-    @AppStorage("postponeDurationMinutes") private var postponeDurationMinutes: Int = 5
+    @AppStorage("postponeDurationMinutes") private var postponeDurationMinutes: Int = AppConstants.Timer.defaultPostponeDuration
     @AppStorage("useNotificationWarning") private var useNotificationWarning: Bool = false
     @AppStorage("breakAnimation") private var breakAnimation: String = "None"
     
     // MARK: - Pomodoro Settings
     @AppStorage("pomodoroEnabled") private var pomodoroEnabled: Bool = false
-    @AppStorage("pomodoroLongBreakInterval") private var pomodoroLongBreakInterval: Int = 4
-    @AppStorage("pomodoroLongBreakSeconds") private var pomodoroLongBreakSeconds: Double = 300
+    @AppStorage("pomodoroLongBreakInterval") private var pomodoroLongBreakInterval: Int = AppConstants.Timer.defaultPomodoroLongBreakInterval
+    @AppStorage("pomodoroLongBreakSeconds") private var pomodoroLongBreakSeconds: Double = AppConstants.Timer.defaultPomodoroLongBreakDuration
     
     // MARK: - State
     @State private var launchAtLogin: Bool = SMAppService.mainApp.status == .enabled
@@ -43,12 +43,12 @@ struct SettingsView: View {
                 Section("Timer Settings") {
                     VStack(alignment: .leading) {
                         Text("Work Duration: \(Int(workDurationMinutes)) min")
-                        Slider(value: $workDurationMinutes, in: 5...60, step: 1)
+                        Slider(value: $workDurationMinutes, in: AppConstants.Timer.workDurationRange, step: 1)
                     }
                     
                     VStack(alignment: .leading) {
                         Text("Break Duration: \(Int(breakDurationSeconds)) sec")
-                        Slider(value: $breakDurationSeconds, in: 10...60, step: 5)
+                        Slider(value: $breakDurationSeconds, in: AppConstants.Timer.breakDurationRange, step: 5)
                     }
                     
                     Picker("Postpone Duration", selection: $postponeDurationMinutes) {
@@ -64,11 +64,11 @@ struct SettingsView: View {
                     
                     if pomodoroEnabled {
                         Stepper("Long break every \(pomodoroLongBreakInterval) sessions",
-                                value: $pomodoroLongBreakInterval, in: 2...8)
+                                value: $pomodoroLongBreakInterval, in: AppConstants.Timer.pomodoroLongBreakIntervalRange)
                         
                         VStack(alignment: .leading) {
                             Text("Long Break: \(Int(pomodoroLongBreakSeconds / 60)) min")
-                            Slider(value: $pomodoroLongBreakSeconds, in: 60...900, step: 60)
+                            Slider(value: $pomodoroLongBreakSeconds, in: AppConstants.Timer.pomodoroLongBreakDurationRange, step: 60)
                         }
                     }
                 }

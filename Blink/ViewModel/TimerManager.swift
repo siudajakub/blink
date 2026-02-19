@@ -40,27 +40,32 @@ class TimerManager: ObservableObject {
     
     private var workDuration: TimeInterval {
         let minutes = UserDefaults.standard.double(forKey: "workDurationMinutes")
-        return (minutes > 0 ? minutes : 20) * 60
+        let val = minutes > 0 ? minutes : AppConstants.Timer.defaultWorkDuration
+        return val.clamped(to: AppConstants.Timer.workDurationRange) * 60
     }
     private let warningDuration: TimeInterval = 5
     private var breakDuration: TimeInterval {
         let seconds = UserDefaults.standard.double(forKey: "breakDurationSeconds")
-        return seconds > 0 ? seconds : 20
+        let val = seconds > 0 ? seconds : AppConstants.Timer.defaultBreakDuration
+        return val.clamped(to: AppConstants.Timer.breakDurationRange)
     }
     private var postponeDurationMinutes: Int {
-        let val = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
-        return val > 0 ? val : 5
+        let minutes = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
+        let val = minutes > 0 ? minutes : AppConstants.Timer.defaultPostponeDuration
+        return val.clamped(to: AppConstants.Timer.postponeDurationRange)
     }
     private var pomodoroEnabled: Bool {
         UserDefaults.standard.bool(forKey: "pomodoroEnabled")
     }
     private var pomodoroLongBreakInterval: Int {
-        let val = UserDefaults.standard.integer(forKey: "pomodoroLongBreakInterval")
-        return val > 0 ? val : 4
+        let interval = UserDefaults.standard.integer(forKey: "pomodoroLongBreakInterval")
+        let val = interval > 0 ? interval : AppConstants.Timer.defaultPomodoroLongBreakInterval
+        return val.clamped(to: AppConstants.Timer.pomodoroLongBreakIntervalRange)
     }
     private var pomodoroLongBreakDuration: TimeInterval {
-        let val = UserDefaults.standard.double(forKey: "pomodoroLongBreakSeconds")
-        return val > 0 ? val : 300
+        let seconds = UserDefaults.standard.double(forKey: "pomodoroLongBreakSeconds")
+        let val = seconds > 0 ? seconds : AppConstants.Timer.defaultPomodoroLongBreakDuration
+        return val.clamped(to: AppConstants.Timer.pomodoroLongBreakDurationRange)
     }
     private var useNotificationWarning: Bool {
         UserDefaults.standard.bool(forKey: "useNotificationWarning")
