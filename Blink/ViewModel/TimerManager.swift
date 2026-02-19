@@ -127,8 +127,11 @@ class TimerManager: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in
-                self?.debugTriggerBreak()
+            guard let self else { return }
+            // Since queue is .main, we are on the main thread.
+            // Using assumeIsolated avoids creating a new Task.
+            MainActor.assumeIsolated {
+                self.debugTriggerBreak()
             }
         }
         
@@ -138,9 +141,11 @@ class TimerManager: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in
+            guard let self else { return }
+            // Since queue is .main, we are on the main thread.
+            MainActor.assumeIsolated {
                 print("System woke from sleep — resetting timer")
-                self?.resetTimer()
+                self.resetTimer()
             }
         }
         
@@ -198,10 +203,11 @@ class TimerManager: ObservableObject {
         
         // Timer fires on RunLoop.main — tick() is called directly, no Task wrapper needed
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            guard let self else { return }
             // Timer callbacks on RunLoop.main are already on the main thread.
-            // We still need Task for @MainActor isolation in Swift concurrency.
-            Task { @MainActor in
-                self?.tick()
+            // Using MainActor.assumeIsolated avoids Task creation overhead every second.
+            MainActor.assumeIsolated {
+                self.tick()
             }
         }
     }
