@@ -39,16 +39,16 @@ class TimerManager: ObservableObject {
     // MARK: Settings (read from UserDefaults on access)
     
     private var workDuration: TimeInterval {
-        let minutes = UserDefaults.standard.double(forKey: "workDurationMinutes")
+        let minutes = lastKnownWorkMinutes
         return (minutes > 0 ? minutes : 20) * 60
     }
     private let warningDuration: TimeInterval = 5
     private var breakDuration: TimeInterval {
-        let seconds = UserDefaults.standard.double(forKey: "breakDurationSeconds")
+        let seconds = lastKnownBreakSeconds
         return seconds > 0 ? seconds : 20
     }
     private var postponeDurationMinutes: Int {
-        let val = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
+        let val = lastKnownPostponeMinutes
         return val > 0 ? val : 5
     }
     private var pomodoroEnabled: Bool {
@@ -75,6 +75,7 @@ class TimerManager: ObservableObject {
     private var stateBeforePause: TimerState = .working
     private var lastKnownWorkMinutes: Double = 0
     private var lastKnownBreakSeconds: Double = 0
+    private var lastKnownPostponeMinutes: Int = 0
     
     // Dependencies (injected for testability)
     private let windowManager: WindowManaging
@@ -99,6 +100,7 @@ class TimerManager: ObservableObject {
         
         self.lastKnownWorkMinutes = UserDefaults.standard.double(forKey: "workDurationMinutes")
         self.lastKnownBreakSeconds = UserDefaults.standard.double(forKey: "breakDurationSeconds")
+        self.lastKnownPostponeMinutes = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
         
         if autoStart {
             startTimer()
@@ -153,12 +155,17 @@ class TimerManager: ObservableObject {
             // Check on a background queue, only dispatch to main if needed
             let currentWork = UserDefaults.standard.double(forKey: "workDurationMinutes")
             let currentBreak = UserDefaults.standard.double(forKey: "breakDurationSeconds")
+            let currentPostpone = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
             
             Task { @MainActor in
                 guard let self else { return }
-                guard currentWork != self.lastKnownWorkMinutes || currentBreak != self.lastKnownBreakSeconds else { return }
+                guard currentWork != self.lastKnownWorkMinutes ||
+                      currentBreak != self.lastKnownBreakSeconds ||
+                      currentPostpone != self.lastKnownPostponeMinutes else { return }
+
                 self.lastKnownWorkMinutes = currentWork
                 self.lastKnownBreakSeconds = currentBreak
+                self.lastKnownPostponeMinutes = currentPostpone
                 
                 if self.state == .working && self.timeRemaining > self.workDuration {
                     self.timeRemaining = self.workDuration
