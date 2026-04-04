@@ -16,9 +16,6 @@ final class MockWindowManager: WindowManaging {
         showWarningCalled = true
         lastWarningSeconds = secondsRemaining
     }
-    func updateWarningCountdown(_ seconds: Int) {
-        lastWarningSeconds = seconds
-    }
     func hideWarningPanel() { hideWarningCalled = true }
     func showBreakOverlay(duration: TimeInterval, onEndBreak: @escaping () -> Void) {
         showBreakCalled = true

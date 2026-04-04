@@ -17,7 +17,6 @@ protocol SoundServiceProtocol {
 @MainActor
 protocol WindowManaging {
     func showWarningPanel(secondsRemaining: Int, onPostpone: @escaping () -> Void)
-    func updateWarningCountdown(_ seconds: Int)
     func hideWarningPanel()
     func showBreakOverlay(duration: TimeInterval, onEndBreak: @escaping () -> Void)
     func hideBreakOverlay()
