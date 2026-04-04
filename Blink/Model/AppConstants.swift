@@ -13,6 +13,8 @@ enum AppConstants {
         static let defaultPostponeDuration: Int = 5
         static let defaultPomodoroLongBreakInterval: Int = 4
         static let defaultPomodoroLongBreakDuration: Double = 300
+
+        static let idleCheckInterval: Int = 10
     }
 }
 
