@@ -28,6 +28,8 @@ struct SettingsView: View {
     @State private var showExportSuccess = false
     @State private var showImportPicker = false
     @State private var showImportSuccess = false
+    @State private var showErrorAlert = false
+    @State private var errorMessage = ""
     
     let icons = ["leaf.fill", "eye.fill", "heart.fill", "brain.head.profile", "sun.max.fill", "moon.stars.fill"]
     let positions = ["Top Right", "Top Left", "Bottom Right", "Bottom Left", "Center"]
@@ -247,6 +249,11 @@ struct SettingsView: View {
                 importSettings(from: url)
             }
         }
+        .alert("Error", isPresented: $showErrorAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(errorMessage)
+        }
     }
     
     // MARK: - Export
@@ -274,10 +281,15 @@ struct SettingsView: View {
         panel.allowedContentTypes = [UTType.json]
         
         if panel.runModal() == .OK, let url = panel.url {
-            try? data.write(to: url)
-            showExportSuccess = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                showExportSuccess = false
+            do {
+                try data.write(to: url, options: .atomic)
+                showExportSuccess = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                    showExportSuccess = false
+                }
+            } catch {
+                errorMessage = "Failed to export settings: \(error.localizedDescription)"
+                showErrorAlert = true
             }
         }
     }
