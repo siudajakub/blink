@@ -179,4 +179,59 @@ final class BlinkTests: XCTestCase {
         XCTAssertEqual(stats.completedToday, 0)
         XCTAssertEqual(stats.skippedToday, 0)
     }
+
+    // MARK: - Tick Idle Reset
+
+    func testTickIdleReset_TriggersReset_WhenUserIdle() {
+        timerManager.startTimer()
+        timerManager.timeRemaining = 100 // Simulate some time elapsed
+
+        // Mock idle time above threshold (300)
+        mockIdle.idleTime = 350
+
+        // Call tick 9 times - shouldn't check idle
+        for _ in 0..<9 {
+            timerManager.tick()
+        }
+        XCTAssertEqual(timerManager.timeRemaining, 91)
+
+        // Call tick the 10th time - should check idle and reset
+        timerManager.tick()
+
+        // Work duration is default 20 minutes (1200 seconds)
+        XCTAssertEqual(timerManager.timeRemaining, 1200, "Timer should reset to work duration when user is idle")
+    }
+
+    func testTickIdleReset_IgnoresReset_WhenIdleTimeBelowThreshold() {
+        timerManager.startTimer()
+        timerManager.timeRemaining = 100
+
+        // Mock idle time below threshold
+        mockIdle.idleTime = 150
+
+        // Call tick 10 times
+        for _ in 0..<10 {
+            timerManager.tick()
+        }
+
+        XCTAssertEqual(timerManager.timeRemaining, 90, "Timer should decrement normally when idle time is below threshold")
+    }
+
+    func testTickIdleReset_IgnoresReset_WhenNotInWorkingState() {
+        timerManager.startTimer()
+        timerManager.timeRemaining = 100
+
+        // Change state to warning
+        timerManager.state = .warning
+
+        // Mock idle time above threshold
+        mockIdle.idleTime = 350
+
+        // Call tick 10 times
+        for _ in 0..<10 {
+            timerManager.tick()
+        }
+
+        XCTAssertEqual(timerManager.timeRemaining, 90, "Timer should not reset if not in working state, even if idle time is high")
+    }
 }
