@@ -52,7 +52,7 @@ class TimerManager: ObservableObject {
         return val > 0 ? val : 5
     }
     private var pomodoroEnabled: Bool {
-        UserDefaults.standard.bool(forKey: "pomodoroEnabled")
+        lastKnownPomodoroEnabled
     }
     private var pomodoroLongBreakInterval: Int {
         let interval = UserDefaults.standard.integer(forKey: "pomodoroLongBreakInterval")
@@ -78,6 +78,7 @@ class TimerManager: ObservableObject {
     private var lastKnownWorkMinutes: Double = 0
     private var lastKnownBreakSeconds: Double = 0
     private var lastKnownPostponeMinutes: Int = 0
+    private var lastKnownPomodoroEnabled: Bool = false
     
     // Dependencies (injected for testability)
     private let windowManager: WindowManaging
@@ -103,6 +104,7 @@ class TimerManager: ObservableObject {
         self.lastKnownWorkMinutes = UserDefaults.standard.double(forKey: "workDurationMinutes")
         self.lastKnownBreakSeconds = UserDefaults.standard.double(forKey: "breakDurationSeconds")
         self.lastKnownPostponeMinutes = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
+        self.lastKnownPomodoroEnabled = UserDefaults.standard.bool(forKey: "pomodoroEnabled")
         
         if autoStart {
             startTimer()
@@ -163,16 +165,19 @@ class TimerManager: ObservableObject {
             let currentWork = UserDefaults.standard.double(forKey: "workDurationMinutes")
             let currentBreak = UserDefaults.standard.double(forKey: "breakDurationSeconds")
             let currentPostpone = UserDefaults.standard.integer(forKey: "postponeDurationMinutes")
+            let currentPomodoroEnabled = UserDefaults.standard.bool(forKey: "pomodoroEnabled")
             
             Task { @MainActor in
                 guard let self else { return }
                 guard currentWork != self.lastKnownWorkMinutes ||
                       currentBreak != self.lastKnownBreakSeconds ||
-                      currentPostpone != self.lastKnownPostponeMinutes else { return }
+                      currentPostpone != self.lastKnownPostponeMinutes ||
+                      currentPomodoroEnabled != self.lastKnownPomodoroEnabled else { return }
 
                 self.lastKnownWorkMinutes = currentWork
                 self.lastKnownBreakSeconds = currentBreak
                 self.lastKnownPostponeMinutes = currentPostpone
+                self.lastKnownPomodoroEnabled = currentPomodoroEnabled
                 
                 if self.state == .working && self.timeRemaining > self.workDuration {
                     self.timeRemaining = self.workDuration
