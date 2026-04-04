@@ -18,7 +18,8 @@ struct BreakStats: Codable {
         if !calendar.isDateInToday(lastResetDate) {
             // Check streak before resetting
             if completedToday > 0 {
-                if let last = lastStreakDate, calendar.isDateInYesterday(last) {
+                let yesterdayFromReset = calendar.date(byAdding: .day, value: -1, to: lastResetDate)
+                if let last = lastStreakDate, let prevDay = yesterdayFromReset, calendar.isDate(last, inSameDayAs: prevDay) {
                     currentStreak += 1
                 } else {
                     currentStreak = 1
