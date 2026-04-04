@@ -17,6 +17,9 @@ class SoundService: SoundServiceProtocol {
     private let breakStartSound = NSSound(named: "Glass")
     private let breakEndSound = NSSound(named: "Bottle")
     
+    // Cache DND UserDefaults suite
+    private let dndDefaults = UserDefaults(suiteName: "com.apple.notificationcenterui")
+
     func playBreakStart() {
         guard soundEnabled else { return }
         guard !isFocusActive() else { return }
@@ -34,7 +37,6 @@ class SoundService: SoundServiceProtocol {
     /// Check if macOS Do Not Disturb / Focus mode is active
     private func isFocusActive() -> Bool {
         // Read DND state from UserDefaults notification center domain
-        let dndDefaults = UserDefaults(suiteName: "com.apple.notificationcenterui")
         return dndDefaults?.bool(forKey: "doNotDisturb") ?? false
     }
 }
