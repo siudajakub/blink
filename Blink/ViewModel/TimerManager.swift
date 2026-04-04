@@ -255,9 +255,9 @@ class TimerManager: ObservableObject {
     private func tick() {
         guard state != .paused else { return }
         
-        // Check idle every 10 seconds
+        // Check idle at the defined interval
         tickCount += 1
-        if tickCount >= 10 {
+        if tickCount >= AppConstants.Timer.idleCheckInterval {
             tickCount = 0
             if let idleTime = idleService.getSystemIdleTime(), idleTime > idleThreshold {
                 if state == .working && timeRemaining < workDuration {
