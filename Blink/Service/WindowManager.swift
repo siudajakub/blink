@@ -32,7 +32,7 @@ class WindowManager: WindowManaging {
         warningPanel?.makeKeyAndOrderFront(nil)
     }
     
-    func updateWarningCountdown(_ seconds: Int) {
+    func updateWarningCountdown(_: Int) {
         // No-op: WarningView manages its own countdown timer internally
         // to avoid SwiftUI "entangle context after pre-commit" errors
     }
